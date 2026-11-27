@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Ticket de compra / recibo
+model Receipt {
+  id           String   @id @default(cuid())
+  merchant     String // Nombre normalizado del comercio (ej. "Mercadona")
+  merchantKey  String // Clave de agrupación (lowercase, sin acentos)
+  purchaseDate DateTime // Fecha de compra
+  total        Float // Importe total
+  currency     String   @default("EUR")
+  category     String // Categoría sugerida
+  note         String? // Nota del usuario (ej. "Garantía de 3 años")
+  imagePath    String // Nombre del archivo de imagen original
+  thumbPath    String   @default("") // Nombre del archivo de miniatura (vacío para PDF)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  items        Item[]
+}
+
+// Artículo dentro de un ticket
+model Item {
+  id             String    @id @default(cuid())
+  receiptId      String
+  receipt        Receipt   @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  name           String // Nombre del producto
+  quantity       Int       @default(1)
+  unitPrice      Float // Precio unitario
+  hasWarranty    Boolean   @default(false)
+  warrantyYears  Int? // 1, 2, 3 o 5 años
+  warrantyExpiry DateTime? // Fecha calculada de fin de garantía
+}
